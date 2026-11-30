@@ -1,0 +1,17 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Build Frontend') {
+            steps {
+                sh 'docker build -t banking-frontend:v1 esercitazione-docker-compose/frontend'
+            }
+        }
+
+        stage('Build Backend') {
+            steps {
+                sh 'docker build -t banking-backend:v1 esercitazione-docker-compose/backend'
+            }
+        }
+    }
+}
