@@ -1,0 +1,49 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.5
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?Set KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/banking-realm.json:/opt/keycloak/data/import/banking-realm.json:ro
+      - keycloak-data:/opt/keycloak/data
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: banking-frontend:v1
+    expose:
+      - "80"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: banking-backend:v1
+    environment:
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/banking
+    expose:
+      - "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    # Fa raggiungere Keycloak al backend tramite localhost:8080.
+    extra_hosts:
+      - "localhost:host-gateway"
+    depends_on:
+      - keycloak
+
+  proxy:
+    build:
+      context: ./reverse_proxy
+      dockerfile: Dockerfile
+    image: banking-proxy:v1
+    ports:
+      - "4200:80"
+    depends_on:
+      - frontend
+      - backend
+volumes:
+  keycloak-data:
