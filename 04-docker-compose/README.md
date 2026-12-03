@@ -1,50 +1,39 @@
-# Esercitazione Docker Compose
+# 04 — Docker Compose
 
-Aprire il terminale nella cartella del progetto, dove si trova `docker-compose.yaml`.
+I tre servizi (frontend, backend, reverse proxy) orchestrati con compose: solo il proxy espone una porta verso l'esterno, gli altri due restano nella rete interna.
 
-### Build delle immagini
+## Build delle immagini
+
+Il compose usa le immagini già pronde (`banking-frontend:v1`, ecc.), quindi prima si costruiscono:
 
 ```
-docker build -t banking-frontend:v1 -f frontend\Dockerfile .
-docker build -t banking-backend:v1 -f backend\Dockerfile .
-docker build -t banking-proxy:v1 -f reverse_proxy\Dockerfile reverse_proxy
+docker build -t banking-frontend:v1 -f frontend/Dockerfile .
+docker build -t banking-backend:v1 -f backend/Dockerfile .
+docker build -t banking-proxy:v1 -f reverse_proxy/Dockerfile reverse_proxy
 ```
 
-### Avvio
+## Avvio
 
 ```
 docker compose up -d
 docker compose ps
 ```
 
-Il frontend è disponibile su [http://localhost](http://localhost). La documentazione FastAPI si trova su [http://localhost/api/docs](http://localhost/api/docs).
+- frontend: http://localhost
+- documentazione FastAPI: http://localhost/api/docs
 
-Il proxy riceve le richieste sulla porta 80 e le inoltra al frontend o al backend. Nel Dockerfile frontend e in `nginx.conf` ho lasciato commentate due righe aggiuntive: servono per far funzionare le chiamate API dal browser e caricare lo schema in Swagger.
+Il proxy riceve tutto sulla porta 80 e smista: le pagine al frontend, le richieste `/api/` al backend. In `nginx.conf` ho lasciato due righe commentate: servono per far funzionare le chiamate API dal browser e caricare lo schema in Swagger.
 
-### Comandi utili
-
-Per vedere i log di tutti i servizi:
-
-```
-docker compose logs
-```
-
-Per seguire i log mentre l'applicazione è in esecuzione:
+## Comandi utili
 
 ```
-docker compose logs -f
+docker compose logs -f     # log in tempo reale (Ctrl+C per uscire)
+docker compose down        # fermare i container
 ```
 
-Premere `Ctrl+C` per uscire dalla visualizzazione dei log.
-
-Se modifichi e ricostruisci il frontend, ricrea il container per caricare la nuova immagine:
+Se ricostruisci il frontend dopo una modifica, ricrea il container per usare la nuova immagine:
 
 ```
-docker build -t banking-frontend:v1 -f frontend\Dockerfile .
+docker build -t banking-frontend:v1 -f frontend/Dockerfile .
 docker compose up -d --force-recreate frontend
 ```
-
-### Fermare i container
-
-```
-docker compose down

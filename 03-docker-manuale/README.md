@@ -1,26 +1,27 @@
-### Caricamento del container docker
-Per costruire il docker container:
+# 03 — Docker senza compose
 
-'docker build -t frontend .'
+Stessa app bancaria vista a lezione, ma frontend e backend girano in due container separati, avviati a mano con `docker run`: niente compose, tutto esplicito.
 
-Replicare il passaggio per il docker file del backend
+## Struttura
 
-###  Running del container docker
+- `frontend/` — Dockerfile che compila l'app Angular con node e la serve con nginx
+- `backend/` — Dockerfile per l'API FastAPI
 
-Per poter runnare il docker container:
+## Comandi
 
-'docker run -d -p 4200:80 --name frontend-app frontend'
+Build delle immagini (dalla cartella che contiene il Dockerfile):
 
-Questo permette di poter avviare il docker sulla porta 80 con il docker sulla 4200
+```
+docker build -t frontend .
+docker build -t backend .
+```
 
-Per il backend, inserire questo comando:
+Avvio dei container:
 
-'docker run -d -p 8000:8000 --name backend-app backend'
+```
+docker run -d -p 4200:80 --name frontend-app frontend
+docker run -d -p 8000:8000 --name backend-app backend
+```
 
-Qusto comando permette di avviare il docker del backend sulla porta 8000
-
-###Utilizzo dell'interfaccia
-Per poter utilizzare l'interfaccia di Fastapi, bisogna connettersi a:
-
-- 'http://localhost:4200' per accedere all'interfaccia del frontend
-- 'http://localhost:8000/docs' per accedere all'interfaccia del backend 
+- il frontend risponde su http://localhost:4200
+- la documentazione di FastAPI su http://localhost:8000/docs
