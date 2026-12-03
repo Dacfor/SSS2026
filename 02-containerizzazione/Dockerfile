@@ -1,14 +1,14 @@
-# Img di partenza
+# immagine di partenza: nginx va bene per servire file statici
 FROM nginx:alpine
 
-# Directory di lavoro
+# cartella di lavoro: dove nginx cerca i file del sito
 WORKDIR /usr/share/nginx/html
 
-# Copiamo i file nel container
+# copio la pagina nel container
 COPY index.html .
 
-#porta esposta
+# porta esposta dal container
 EXPOSE 80
 
-#Avvio 
+# nginx in foreground: in un container il processo principale non deve uscire
 CMD ["nginx", "-g", "daemon off;"]
